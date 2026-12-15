@@ -93,3 +93,17 @@ bool StudentRepository::updateStudent(const Student& student) {
 
     return updated;
 }
+bool StudentRepository::deleteStudent(const std::string& id) {
+    pqxx::work transaction(database.getConnection());
+
+    pqxx::result result = transaction.exec_params(
+        "DELETE FROM students WHERE id = $1",
+        id
+    );
+
+    bool deleted = result.affected_rows() > 0;
+
+    transaction.commit();
+
+    return deleted;
+}
