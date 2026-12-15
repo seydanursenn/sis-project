@@ -143,8 +143,40 @@ int main() {
     }
 }
             else if (choice == "5") {
-                cout << "Delete Student selected." << endl;
+    string id;
+
+    cout << "Enter student ID: ";
+    if (!getline(cin, id)) return 0;
+
+    try {
+        auto student = repository.findStudent(id);
+
+        if (!student.has_value()) {
+            cout << "Student not found." << endl;
+            continue;
+        }
+
+        cout << "Student: " << student->name
+             << " " << student->surname << endl;
+
+        string confirmation;
+
+        cout << "Are you sure you want to delete this student? (y/n): ";
+        if (!getline(cin, confirmation)) return 0;
+
+        if (confirmation == "y" || confirmation == "Y") {
+            if (repository.deleteStudent(id)) {
+                cout << "Student deleted successfully!" << endl;
+            } else {
+                cout << "Student not found." << endl;
             }
+        } else {
+            cout << "Deletion cancelled." << endl;
+        }
+    } catch (const exception&) {
+        cout << "Failed to delete student." << endl;
+    }
+}
             else if (choice == "0") {
                 cout << "Goodbye!" << endl;
                 return 0;
