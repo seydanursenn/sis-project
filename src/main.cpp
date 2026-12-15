@@ -33,9 +33,33 @@ int main() {
                 return 0;
             }
 
-            if (choice == "1") {
-                cout << "Add Student selected." << endl;
-            }
+           if (choice == "1") {
+    Student student;
+
+    cout << "Enter student ID: ";
+    if (!getline(cin, student.id)) return 0;
+
+    cout << "Enter name: ";
+    if (!getline(cin, student.name)) return 0;
+
+    cout << "Enter surname: ";
+    if (!getline(cin, student.surname)) return 0;
+
+    cout << "Enter department: ";
+    if (!getline(cin, student.department)) return 0;
+
+    cout << "Enter email: ";
+    if (!getline(cin, student.email)) return 0;
+
+    try {
+        repository.addStudent(student);
+        cout << "Student added successfully!" << endl;
+    } catch (const pqxx::unique_violation&) {
+        cout << "Student ID or email already exists." << endl;
+    } catch (const exception&) {
+        cout << "Failed to add student." << endl;
+    }
+}
             else if (choice == "2") {
                 cout << "List Students selected." << endl;
             }
