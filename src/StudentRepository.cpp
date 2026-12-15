@@ -45,3 +45,31 @@ std::vector<Student> StudentRepository::listStudents() {
 
     return students;
 }
+std::optional<Student> StudentRepository::findStudent(const std::string& id) {
+    pqxx::work transaction(database.getConnection());
+
+    pqxx::result result = transaction.exec_params(
+        "SELECT id, name, surname, department, email "
+        "FROM students WHERE id = $1",
+        id
+    );
+
+    if (result.empty()) {
+        transaction.commit();
+        return std::nullopt;
+    }
+
+    const auto& row = result[0];
+
+    Student student{
+        row["id"].as<std::string>(),
+        row["name"].as<std::string>(),
+        row["surname"].as<std::string>(),
+        row["department"].as<std::string>(),
+        row["email"].as<std::string>()
+    };
+
+    transaction.commit();
+
+    return student;
+}
