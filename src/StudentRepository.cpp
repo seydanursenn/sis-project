@@ -73,3 +73,23 @@ std::optional<Student> StudentRepository::findStudent(const std::string& id) {
 
     return student;
 }
+bool StudentRepository::updateStudent(const Student& student) {
+    pqxx::work transaction(database.getConnection());
+
+    pqxx::result result = transaction.exec_params(
+        "UPDATE students "
+        "SET name = $1, surname = $2, department = $3, email = $4 "
+        "WHERE id = $5",
+        student.name,
+        student.surname,
+        student.department,
+        student.email,
+        student.id
+    );
+
+    bool updated = result.affected_rows() > 0;
+
+    transaction.commit();
+
+    return updated;
+}
