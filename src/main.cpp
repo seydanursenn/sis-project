@@ -60,9 +60,30 @@ int main() {
         cout << "Failed to add student." << endl;
     }
 }
-            else if (choice == "2") {
-                cout << "List Students selected." << endl;
+          else if (choice == "2") {
+    try {
+        auto students = repository.listStudents();
+
+        if (students.empty()) {
+            cout << "No students found." << endl;
+        } else {
+            cout << "\n--- Student List ---" << endl;
+
+            for (const auto& student : students) {
+                cout << "ID: " << student.id << endl;
+                cout << "Name: " << student.name << endl;
+                cout << "Surname: " << student.surname << endl;
+                cout << "Department: " << student.department << endl;
+                cout << "Email: " << student.email << endl;
+                cout << "------------------------" << endl;
             }
+
+            cout << "Total students: " << students.size() << endl;
+        }
+    } catch (const exception&) {
+        cout << "Failed to list students." << endl;
+    }
+}
             else if (choice == "3") {
                 cout << "Search Student selected." << endl;
             }
