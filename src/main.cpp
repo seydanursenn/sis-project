@@ -107,9 +107,41 @@ int main() {
         cout << "Failed to search for student." << endl;
     }
 }
-            else if (choice == "4") {
-                cout << "Update Student selected." << endl;
-            }
+           else if (choice == "4") {
+    Student student;
+
+    cout << "Enter student ID: ";
+    if (!getline(cin, student.id)) return 0;
+
+    try {
+        if (!repository.findStudent(student.id).has_value()) {
+            cout << "Student not found." << endl;
+            continue;
+        }
+
+        cout << "Enter new name: ";
+        if (!getline(cin, student.name)) return 0;
+
+        cout << "Enter new surname: ";
+        if (!getline(cin, student.surname)) return 0;
+
+        cout << "Enter new department: ";
+        if (!getline(cin, student.department)) return 0;
+
+        cout << "Enter new email: ";
+        if (!getline(cin, student.email)) return 0;
+
+        if (repository.updateStudent(student)) {
+            cout << "Student updated successfully!" << endl;
+        } else {
+            cout << "Student not found." << endl;
+        }
+    } catch (const pqxx::unique_violation&) {
+        cout << "Email already exists." << endl;
+    } catch (const exception&) {
+        cout << "Failed to update student." << endl;
+    }
+}
             else if (choice == "5") {
                 cout << "Delete Student selected." << endl;
             }
