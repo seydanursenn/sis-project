@@ -84,9 +84,29 @@ int main() {
         cout << "Failed to list students." << endl;
     }
 }
-            else if (choice == "3") {
-                cout << "Search Student selected." << endl;
-            }
+           else if (choice == "3") {
+    string id;
+
+    cout << "Enter student ID: ";
+    if (!getline(cin, id)) return 0;
+
+    try {
+        auto student = repository.findStudent(id);
+
+        if (student.has_value()) {
+            cout << "\n--- Student Found ---" << endl;
+            cout << "ID: " << student->id << endl;
+            cout << "Name: " << student->name << endl;
+            cout << "Surname: " << student->surname << endl;
+            cout << "Department: " << student->department << endl;
+            cout << "Email: " << student->email << endl;
+        } else {
+            cout << "Student not found." << endl;
+        }
+    } catch (const exception&) {
+        cout << "Failed to search for student." << endl;
+    }
+}
             else if (choice == "4") {
                 cout << "Update Student selected." << endl;
             }
