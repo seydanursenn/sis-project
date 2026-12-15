@@ -19,3 +19,29 @@ void StudentRepository::addStudent(const Student& student) {
 
     transaction.commit();
 }
+std::vector<Student> StudentRepository::listStudents() {
+    pqxx::work transaction(database.getConnection());
+
+    pqxx::result result = transaction.exec(
+        "SELECT id, name, surname, department, email "
+        "FROM students ORDER BY id"
+    );
+
+    std::vector<Student> students;
+
+    for (const auto& row : result) {
+        Student student{
+            row["id"].as<std::string>(),
+            row["name"].as<std::string>(),
+            row["surname"].as<std::string>(),
+            row["department"].as<std::string>(),
+            row["email"].as<std::string>()
+        };
+
+        students.push_back(student);
+    }
+
+    transaction.commit();
+
+    return students;
+}
