@@ -43,9 +43,9 @@ bool Validator::isValidName(const std::string& name) {
         return false;
     }
 
-    static const std::regex pattern(
-        R"(^[A-Za-zÇĞİÖŞÜçğıöşü]+([ '-][A-Za-zÇĞİÖŞÜçğıöşü]+)*$)"
-    );
+  static const std::regex pattern(
+    R"(^(?:[A-Za-z]|Ç|Ğ|İ|Ö|Ş|Ü|ç|ğ|ı|ö|ş|ü)+(?:[ '-](?:[A-Za-z]|Ç|Ğ|İ|Ö|Ş|Ü|ç|ğ|ı|ö|ş|ü)+)*$)"
+);
 
     return std::regex_match(name, pattern);
 }
