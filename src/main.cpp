@@ -104,6 +104,11 @@ int main() {
     if (!getline(cin, id)) return 0;
 
     try {
+        if (!Validator::isValidId(id)) {
+            cout << "Invalid student ID." << endl;
+            continue;
+        }
+
         auto student = repository.findStudent(id);
 
         if (student.has_value()) {
@@ -176,9 +181,13 @@ int main() {
     cout << "Enter student ID: ";
     if (!getline(cin, id)) return 0;
 
-    try {
-        auto student = repository.findStudent(id);
+   try {
+    if (!Validator::isValidId(id)) {
+        cout << "Invalid student ID." << endl;
+        continue;
+    }
 
+    auto student = repository.findStudent(id);
         if (!student.has_value()) {
             cout << "Student not found." << endl;
             continue;
