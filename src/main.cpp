@@ -1,5 +1,6 @@
 #include "Database.h"
 #include "StudentRepository.h"
+#include "Validator.h"
 #include <iostream>
 #include <string>
 #include <exception>
@@ -51,7 +52,19 @@ int main() {
     cout << "Enter email: ";
     if (!getline(cin, student.email)) return 0;
 
-    try {
+       try {
+        auto errors = Validator::validateStudent(student);
+
+        if (!errors.empty()) {
+            cout << "\nValidation errors:\n";
+
+            for (const auto& error : errors) {
+                cout << "- " << error << endl;
+            }
+
+            continue;
+        }
+
         repository.addStudent(student);
         cout << "Student added successfully!" << endl;
     } catch (const pqxx::unique_violation&) {
@@ -91,6 +104,11 @@ int main() {
     if (!getline(cin, id)) return 0;
 
     try {
+        if (!Validator::isValidId(id)) {
+            cout << "Invalid student ID." << endl;
+            continue;
+        }
+
         auto student = repository.findStudent(id);
 
         if (student.has_value()) {
@@ -114,6 +132,10 @@ int main() {
     if (!getline(cin, student.id)) return 0;
 
     try {
+              if (!Validator::isValidId(student.id)) {
+            cout << "Invalid student ID." << endl;
+            continue;
+        }
         if (!repository.findStudent(student.id).has_value()) {
             cout << "Student not found." << endl;
             continue;
@@ -131,6 +153,17 @@ int main() {
         cout << "Enter new email: ";
         if (!getline(cin, student.email)) return 0;
 
+              auto errors = Validator::validateStudent(student);
+
+        if (!errors.empty()) {
+            cout << "\nValidation errors:\n";
+
+            for (const auto& error : errors) {
+                cout << "- " << error << endl;
+            }
+
+            continue;
+        }
         if (repository.updateStudent(student)) {
             cout << "Student updated successfully!" << endl;
         } else {
@@ -148,9 +181,13 @@ int main() {
     cout << "Enter student ID: ";
     if (!getline(cin, id)) return 0;
 
-    try {
-        auto student = repository.findStudent(id);
+   try {
+    if (!Validator::isValidId(id)) {
+        cout << "Invalid student ID." << endl;
+        continue;
+    }
 
+    auto student = repository.findStudent(id);
         if (!student.has_value()) {
             cout << "Student not found." << endl;
             continue;
