@@ -1,5 +1,6 @@
 #include "Database.h"
 #include "StudentRepository.h"
+#include "Validator.h"
 #include <iostream>
 #include <string>
 #include <exception>
@@ -51,7 +52,19 @@ int main() {
     cout << "Enter email: ";
     if (!getline(cin, student.email)) return 0;
 
-    try {
+       try {
+        auto errors = Validator::validateStudent(student);
+
+        if (!errors.empty()) {
+            cout << "\nValidation errors:\n";
+
+            for (const auto& error : errors) {
+                cout << "- " << error << endl;
+            }
+
+            continue;
+        }
+
         repository.addStudent(student);
         cout << "Student added successfully!" << endl;
     } catch (const pqxx::unique_violation&) {
