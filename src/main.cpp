@@ -1,6 +1,7 @@
 #include "Database.h"
 #include "StudentRepository.h"
 #include "Validator.h"
+#include "Logger.h"
 #include <iostream>
 #include <string>
 #include <exception>
@@ -8,11 +9,13 @@
 using namespace std;
 
 int main() {
+    Logger::info("Application started");
     try {
         Database db("");
         StudentRepository repository(db);
 
         cout << "Database connection successful!" << endl;
+        Logger::info("Database connection successful");
 
         string choice;
 
@@ -53,11 +56,11 @@ int main() {
     if (!getline(cin, student.email)) return 0;
 
        try {
-        auto errors = Validator::validateStudent(student);
+       auto errors = Validator::validateStudent(student);
 
-        if (!errors.empty()) {
-            cout << "\nValidation errors:\n";
-
+if (!errors.empty()) {
+    Logger::warning("Student creation rejected: invalid input");
+    cout << "\nValidation errors:\n";
             for (const auto& error : errors) {
                 cout << "- " << error << endl;
             }
@@ -66,16 +69,20 @@ int main() {
         }
 
         repository.addStudent(student);
+        Logger::info("Student added successfully");
         cout << "Student added successfully!" << endl;
     } catch (const pqxx::unique_violation&) {
+        Logger::warning("Student creation rejected: duplicate ID or email");
         cout << "Student ID or email already exists." << endl;
     } catch (const exception&) {
+        Logger::error("Failed to add student");
         cout << "Failed to add student." << endl;
     }
 }
           else if (choice == "2") {
     try {
         auto students = repository.listStudents();
+        Logger::info("Student list retrieved successfully");
 
         if (students.empty()) {
             cout << "No students found." << endl;
@@ -94,6 +101,7 @@ int main() {
             cout << "Total students: " << students.size() << endl;
         }
     } catch (const exception&) {
+        Logger::error("Failed to list students");
         cout << "Failed to list students." << endl;
     }
 }
@@ -104,14 +112,16 @@ int main() {
     if (!getline(cin, id)) return 0;
 
     try {
-        if (!Validator::isValidId(id)) {
-            cout << "Invalid student ID." << endl;
-            continue;
-        }
+       if (!Validator::isValidId(id)) {
+    Logger::warning("Student search rejected: invalid ID");
+    cout << "Invalid student ID." << endl;
+    continue;
+}
 
         auto student = repository.findStudent(id);
 
         if (student.has_value()) {
+            Logger::info("Student found successfully");
             cout << "\n--- Student Found ---" << endl;
             cout << "ID: " << student->id << endl;
             cout << "Name: " << student->name << endl;
@@ -119,11 +129,13 @@ int main() {
             cout << "Department: " << student->department << endl;
             cout << "Email: " << student->email << endl;
         } else {
-            cout << "Student not found." << endl;
-        }
+    Logger::warning("Student search: student not found");
+    cout << "Student not found." << endl;
+}
     } catch (const exception&) {
-        cout << "Failed to search for student." << endl;
-    }
+    Logger::error("Failed to search for student");
+    cout << "Failed to search for student." << endl;
+}
 }
            else if (choice == "4") {
     Student student;
@@ -133,13 +145,15 @@ int main() {
 
     try {
               if (!Validator::isValidId(student.id)) {
-            cout << "Invalid student ID." << endl;
-            continue;
-        }
+    Logger::warning("Student update rejected: invalid ID");
+    cout << "Invalid student ID." << endl;
+    continue;
+}
         if (!repository.findStudent(student.id).has_value()) {
-            cout << "Student not found." << endl;
-            continue;
-        }
+    Logger::warning("Student update: student not found");
+    cout << "Student not found." << endl;
+    continue;
+}
 
         cout << "Enter new name: ";
         if (!getline(cin, student.name)) return 0;
@@ -153,10 +167,11 @@ int main() {
         cout << "Enter new email: ";
         if (!getline(cin, student.email)) return 0;
 
-              auto errors = Validator::validateStudent(student);
+             auto errors = Validator::validateStudent(student);
 
-        if (!errors.empty()) {
-            cout << "\nValidation errors:\n";
+if (!errors.empty()) {
+   Logger::warning("Student update rejected: invalid input");
+    cout << "\nValidation errors:\n";
 
             for (const auto& error : errors) {
                 cout << "- " << error << endl;
@@ -165,15 +180,19 @@ int main() {
             continue;
         }
         if (repository.updateStudent(student)) {
-            cout << "Student updated successfully!" << endl;
-        } else {
-            cout << "Student not found." << endl;
-        }
+    Logger::info("Student updated successfully");
+    cout << "Student updated successfully!" << endl;
+} else {
+    Logger::warning("Student update: student not found");
+    cout << "Student not found." << endl;
+}
     } catch (const pqxx::unique_violation&) {
-        cout << "Email already exists." << endl;
-    } catch (const exception&) {
-        cout << "Failed to update student." << endl;
-    }
+    Logger::warning("Student update rejected: duplicate email");
+    cout << "Email already exists." << endl;
+} catch (const exception&) {
+    Logger::error("Failed to update student");
+    cout << "Failed to update student." << endl;
+}
 }
             else if (choice == "5") {
     string id;
@@ -183,15 +202,16 @@ int main() {
 
    try {
     if (!Validator::isValidId(id)) {
-        cout << "Invalid student ID." << endl;
-        continue;
-    }
-
+    Logger::warning("Student deletion rejected: invalid ID");
+    cout << "Invalid student ID." << endl;
+    continue;
+}
     auto student = repository.findStudent(id);
-        if (!student.has_value()) {
-            cout << "Student not found." << endl;
-            continue;
-        }
+if (!student.has_value()) {
+    Logger::warning("Student deletion: student not found");
+    cout << "Student not found." << endl;
+    continue;
+}
 
         cout << "Student: " << student->name
              << " " << student->surname << endl;
@@ -202,29 +222,35 @@ int main() {
         if (!getline(cin, confirmation)) return 0;
 
         if (confirmation == "y" || confirmation == "Y") {
-            if (repository.deleteStudent(id)) {
-                cout << "Student deleted successfully!" << endl;
-            } else {
-                cout << "Student not found." << endl;
-            }
-        } else {
-            cout << "Deletion cancelled." << endl;
-        }
-    } catch (const exception&) {
-        cout << "Failed to delete student." << endl;
-    }
+           if (repository.deleteStudent(id)) {
+    Logger::info("Student deleted successfully");
+    cout << "Student deleted successfully!" << endl;
+} else {
+    Logger::warning("Student deletion: student not found");
+    cout << "Student not found." << endl;
 }
-            else if (choice == "0") {
-                cout << "Goodbye!" << endl;
-                return 0;
-            }
+        } else {
+    Logger::info("Student deletion cancelled by user");
+    cout << "Deletion cancelled." << endl;
+}
+    } catch (const exception&) {
+    Logger::error("Failed to delete student");
+    cout << "Failed to delete student." << endl;
+}
+}else if (choice == "0") {
+    Logger::info("Application closed normally");
+    cout << "Goodbye!" << endl;
+    return 0;
+}
             else {
-                cout << "Invalid choice. Try again." << endl;
-            }
+    Logger::warning("Invalid menu choice");
+    cout << "Invalid choice. Try again." << endl;
+}
         }
 
     } catch (const exception&) {
-        cerr << "Database connection or application error!" << endl;
-        return 1;
-    }
+    Logger::error("Database connection or application error");
+    cerr << "Database connection or application error!" << endl;
+    return 1;
+}
 }
