@@ -27,3 +27,42 @@ add_executable(sis src/main.cpp)
 target_link_libraries(sis PRIVATE sis_core)
 
 target_compile_options(sis PRIVATE -Wall -Wextra)
+# Automated tests
+include(CTest)
+
+if(BUILD_TESTING)
+    foreach(test_name
+        connection
+        add_student
+        list_students
+        find_student
+        update_student
+        delete_student
+        validator
+        logger
+    )
+        add_executable(test_${test_name}
+            tests/test_${test_name}.cpp
+        )
+        target_link_libraries(test_${test_name} PRIVATE sis_core)
+        add_test(NAME ${test_name} COMMAND test_${test_name})
+        set_tests_properties(${test_name} PROPERTIES
+            RUN_SERIAL TRUE
+            TIMEOUT 30
+        )
+    endforeach()
+
+    add_test(
+        NAME connection_failure
+        COMMAND ${CMAKE_COMMAND} -E env
+            PGHOST=127.0.0.1
+            PGPORT=1
+            PGCONNECT_TIMEOUT=3
+            $<TARGET_FILE:test_connection>
+    )
+
+    set_tests_properties(connection_failure PROPERTIES
+        WILL_FAIL TRUE
+        TIMEOUT 10
+    )
+endif()
