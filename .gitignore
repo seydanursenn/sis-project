@@ -69,3 +69,4 @@ Testing/
 /sis
 /.env
 sis.log
+/build/
