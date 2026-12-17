@@ -66,7 +66,7 @@ echo "Waiting for PostgreSQL..."
 
 for ((attempt=1; attempt<=30; attempt++)); do
     if docker exec "$DB_CONTAINER" sh -c \
-        'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+        'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
         > /dev/null 2>&1; then
         break
     fi
