@@ -1,4 +1,5 @@
 #include "Database.h"
+#include "TestSetup.h"
 #include "StudentRepository.h"
 #include <iostream>
 #include <exception>
@@ -6,6 +7,7 @@
 int main() {
     try {
         Database db("");
+        prepareTestData(db);
         StudentRepository repository(db);
 
         auto student = repository.findStudent("TEST002");

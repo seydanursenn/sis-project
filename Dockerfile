@@ -17,7 +17,7 @@ COPY CMakeLists.txt .
 COPY include/ include/
 COPY src/ src/
 
-RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
     && cmake --build build -j 2
 
 
