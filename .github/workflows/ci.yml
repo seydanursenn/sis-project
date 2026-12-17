@@ -1,0 +1,73 @@
+name: SIS Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_DB: sis_test_db
+          POSTGRES_USER: sis_test_user
+          POSTGRES_PASSWORD: sis_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sis_test_user -d sis_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: sis_test_db
+      PGUSER: sis_test_user
+      PGPASSWORD: sis_test_password
+      PGCONNECT_TIMEOUT: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            g++ cmake make pkg-config \
+            libpqxx-dev libpq-dev \
+            postgresql-client shellcheck
+
+      - name: Initialize test database
+        run: psql -v ON_ERROR_STOP=1 -f database/init.sql
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DBUILD_TESTING=ON
+
+      - name: Build application and tests
+        run: cmake --build build -j 2
+
+      - name: Run automated tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check Bash scripts
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+          shellcheck scripts/*.sh
+
+      - name: Build Docker image
+        run: docker build -t sis-app:ci .
